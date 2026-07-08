@@ -86,10 +86,10 @@ pytest tests/
 | # | Title | Affected service |
 |---|-------|-----------------|
 | 1 | My listening streak keeps resetting | `streak_service.py` |
-| 2 | Friends Listening Now shows people from yesterday | `feed_service.py` |
+| **2** | Friends Listening Now shows people from yesterday **(FIXED)**| `feed_service.py` |
 | 3 | The same song keeps showing up twice in search | `search_service.py` |
 | 4 | I got notified when a friend added my song to a playlist but not when they rated it | `notification_service.py` |
-| 5 | The last song in a playlist never shows up **(FIXED)**| `playlist_service.py` |
+| **5** | The last song in a playlist never shows up **(FIXED)**| `playlist_service.py` |
 
 Full issue descriptions are in the **Project 5 brief**. Read them carefully before opening any service file.
 

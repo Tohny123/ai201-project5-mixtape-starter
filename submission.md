@@ -68,3 +68,10 @@ In line 66, the function call isn't iterating through the entire list of songs, 
 
 I also ran the API again and confirmed that the API was now returning the correct number of songs in the playlist.
 
+### Bug 2 
+I ran an api query to the /feed/<user_ID>/activity endpoint and I noticed that the results were showing listening events from today and yesterday, which is consistent with the bug report.
+
+I then looked at the code in the get_activity_feed in the feed_service py file and I noticed that the query was not filtering the results to only include listening events from today, so I added a filter to the query to only include listening events from today and ran the tests again, and they all passed.
+
+I used the get_friends_listening_now function to base my fixes off of, since this function includes a filter to only include listening events from today, and I added the same filter at line 93 to the get_activity_feed function.
+

@@ -79,14 +79,19 @@ def get_activity_feed(user_id: str, limit: int = 20) -> list[dict]:
     user = db.session.get(User, user_id)
     if not user:
         raise ValueError(f"User {user_id} not found")
+    
 
+    cutoff = datetime.now(timezone.utc) - RECENT_THRESHOLD
     friend_ids = [f.id for f in user.friends]
     if not friend_ids:
         return []
 
     events = (
         db.session.query(ListeningEvent)
-        .filter(ListeningEvent.user_id.in_(friend_ids))
+        .filter(
+            ListeningEvent.user_id.in_(friend_ids),
+            ListeningEvent.listened_at >= cutoff
+        )
         .order_by(desc(ListeningEvent.listened_at))
         .limit(limit)
         .all()
