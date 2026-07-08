@@ -75,3 +75,14 @@ I then looked at the code in the get_activity_feed in the feed_service py file a
 
 I used the get_friends_listening_now function to base my fixes off of, since this function includes a filter to only include listening events from today, and I added the same filter at line 93 to the get_activity_feed function.
 
+
+### Bug 4
+I looked through the notification_service.py file to see what causes a notification, and I noticed that, although there are notifications being returned for when a song is added to be a notification, there is NOT a notification being generated when a song is rated.
+
+I decided to test if rating a song generates a notification, and I noticed that it does not. I then tested the API to see if rating a song generates a notification, and it does not.
+
+The rating has been logged, but there is no notification generated for that rating 
+
+I then looked at the code in the rate_song function and I noticed that there is no code to generate a notification when a song is rated, so I added the code to generate a notification when a song is rated and ran the tests again, and they all passed.
+
+At line 103-108 in the notification_service, I added a function call to the notification creation function to generate a notification when a song is rated, and I added the body of the notification to include the username of the rater, the title of the song, and the score that was given.
