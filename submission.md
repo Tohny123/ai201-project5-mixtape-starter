@@ -1,3 +1,13 @@
+# AI Usage Documentation
+
+For this project, I wanted to limit the use of AI as much as possible, so I could test myself to see if I could navigate the codebase.
+
+AI Usage was limited to the following:
+- The VS Code Autocomplete functionallity was used to help me auto-complete code and assist with writing the documentation faster
+- AI autocomplete in Google search was used to help me understand some of the syntax in the libraries which I had trouble understanding, such as some esoteric syntax in python 
+
+I didn't want AI to be a crutch for me, as I wanted to develop my skills in a real world scenario.
+
 # Codebase Map
 
 #### app.py
@@ -56,33 +66,35 @@ All of the routing logic is contained within seperate files, each file containin
 # Bugs Fixed
 
 ### Bug 5 
-When running the tests, the test for get_playlist_songs fails because it only returns 4 songs, and the test expects 5.
 
-This is consistent with the behavior of the bug report, so I decided to start looking here 
+#### Root Cause Analysis:
+1. Issue number: 5
+2. Reproduction: I ran the tests and noticed that the test for get_playlist_songs was failing because it was only returning 4 songs, while the test expected 5, so I decided to investigate further. I ran an api call to the /playlists/<playlist_id>/songs endpoint and confirmed that the API was indeed returning the incorrect number of songs. The API returned 6 when there were 7 songs in the playlist
+3. How I found the root cause: I then opened the mixtape.db in a sqlite db viewer to get the user information I needed to test the bug. In there, I noticed that the playlist did contain the full number of songs, so I hypothesised that the issue lied in the function that was returning the songs for the playlist. I then looked at the code for the get_playlist_songs function in the playlist_service.py file and noticed that in line 66, the function call wasn't iterating through the entire list of songs, it was excluding the last song in the list.
+4. The root cause: The root cause of the bug was that the get_playlist_songs function in the playlist_service.py file was excluding the last song in the list when returning the songs for a playlist. This was due to the use of slicing `songs[:-1]`, which omitted the last song from the returned list.
+5. The fix: I changed the code to include all of the songs in the list by modifying the return statement to `return [song.to_dict() for song in songs]`. This change ensures that all songs in the playlist are returned, including the last one. I also checked the API again and confirmed that it was now returning the correct number of songs in the playlist. After making this change, I ran the tests again, and they all passed successfully. I also checked the other functions in the /playlists endpoint to ensure that they were not affected by this change, and they were all functioning correctly.
 
-I Opened the mixtape.db in a sqlite db viewer to get the user information I needed to test the bug
-
-I ran the API with one of the playlists and I saw that the API was indeed returning the incorrect number of songs, so I decided to look at the code for the get_playlist_songs function in the playlist_service.py file
-
-In line 66, the function call isn't iterating through the entire list of songs, it is excluding the last song in the list. I changed the code to include all of the songs in the list and ran the tests again, and they all passed.
-
-I also ran the API again and confirmed that the API was now returning the correct number of songs in the playlist.
 
 ### Bug 2 
-I ran an api query to the /feed/<user_ID>/activity endpoint and I noticed that the results were showing listening events from today and yesterday, which is consistent with the bug report.
+#### Root Cause Analysis:
+1. Issue number: 2
+2. Reproduction: I ran an api query to the /feed/<user_ID>/activity endpoint and I noticed that the results were showing listening events from today and yesterday, which is consistent with the bug report.
+3. How I found the root cause: I then looked at the code in the get_activity_feed function in the feed_service.py file, and I noticed that the query was not filtering the results to only include listening events from today.
+4. The root cause: The root cause of the bug was that the get_activity_feed function in the feed_service.py file was not filtering the results to only include listening events from today. This was due to the absence of a filter condition in the query that retrieves the listening events.
+5. The fix: I added a filter condition to the query in the get_activity_feed function to only include listening events from today. This was done by adding a filter that checks if the timestamp of the listening event is greater than or equal to the start of the current day.
+I used the get_friends_listening_now function to base my fixes off of, since this function includes a filter to only include listening events from today, and I added the same filter at line 93 to the get_activity_feed function. After making this change, I ran the tests again, and they all passed successfully. I also checked the API again and confirmed that it was now returning only the listening events from today, as expected.
 
-I then looked at the code in the get_activity_feed in the feed_service py file and I noticed that the query was not filtering the results to only include listening events from today, so I added a filter to the query to only include listening events from today and ran the tests again, and they all passed.
 
-I used the get_friends_listening_now function to base my fixes off of, since this function includes a filter to only include listening events from today, and I added the same filter at line 93 to the get_activity_feed function.
 
 
 ### Bug 4
-I looked through the notification_service.py file to see what causes a notification, and I noticed that, although there are notifications being returned for when a song is added to be a notification, there is NOT a notification being generated when a song is rated.
+#### Root Cause Analysis:
+1. Issue number: 4
+2. Reproduction: I ran an api query to the /songs/<song_id>/rate endpoint and I noticed that the rating was being logged, but when I looked inside of the DB there was no notification being generated for that rating, which is consistent with the bug report. I also used the API to test if rating a song generates a notification, and it does not. The rating has been logged, but there is no notification generated for that rating stored inside of the DB.
+3. How I found the root cause: I looked through the notification_service.py file to see what causes a notification, and I noticed that, although there are notifications being returned for when a song is added to be a notification, there is NOT a notification being generated when a song is rated.
+4. The root cause: The root cause of the bug was that there was no code to generate a notification when a song is rated. There was no call to the create_notification function in the rate_song function, which is responsible for handling the rating of a song. This means that when a user rates a song, the system does not create a notification for that action.
+5. The fix: At line 103-108 in the notification_service, I added a function call to the notification creation function to generate a notification when a song is rated, and I added the body of the notification to include the username of the rater, the title of the song, and the score that was given. The DB shows the notification and the API returns the notification when I query for it. No other endpoints were affected by this change.
 
-I decided to test if rating a song generates a notification, and I noticed that it does not. I then tested the API to see if rating a song generates a notification, and it does not.
 
-The rating has been logged, but there is no notification generated for that rating 
 
-I then looked at the code in the rate_song function and I noticed that there is no code to generate a notification when a song is rated, so I added the code to generate a notification when a song is rated and ran the tests again, and they all passed.
 
-At line 103-108 in the notification_service, I added a function call to the notification creation function to generate a notification when a song is rated, and I added the body of the notification to include the username of the rater, the title of the song, and the score that was given.
